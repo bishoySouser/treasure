@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a1d">
+<title>حل اللعبة — للمنظّم فقط | كنز الكابتن نور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg-deep: #0c0a1d;
+  --bg-mid: #171333;
+  --bg-top: #221c4a;
+  --surface-card: rgba(29, 24, 58, 0.9);
+  --border: rgba(138, 126, 224, 0.34);
+  --border-gold: rgba(246, 196, 83, 0.55);
+  --ink: #f4f2ff;
+  --ink-dim: #bfb9e6;
+  --gold: #f6c453;
+  --gold-deep: #d99226;
+  --cyan: #3de0d6;
+  --coral: #ff6b7b;
+  --team-a: #c0392b;
+  --team-b: #127a5a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font: 500 16px/1.7 "Cairo", "Tahoma", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 8%, rgba(76, 63, 173, 0.4), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 15% 85%, rgba(61, 224, 214, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 75%, rgba(246, 196, 83, 0.09), transparent 60%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+  background-attachment: fixed;
+}
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(16px, 3.5vw, 32px) clamp(14px, 3vw, 24px) 48px;
+}
+
+h1, h2, h3 {
+  font-family: "Lalezar", "Cairo", sans-serif;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 14px;
+  font: 800 17px/1.3 "Cairo", "Tahoma", sans-serif;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.btn-gold {
+  width: 100%;
+  background: linear-gradient(180deg, #ffe08a 0%, var(--gold) 50%, var(--gold-deep) 100%);
+  color: #1c1304;
+  box-shadow: 0 5px 0 #8f5c10, 0 12px 24px rgba(246, 196, 83, 0.28);
+}
+.btn-gold:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+.btn-ghost:hover { border-color: var(--cyan); background: rgba(255, 255, 255, 0.14); }
+.btn-danger { border-color: rgba(255, 107, 123, 0.45); color: #ffd4da; }
+.btn-danger:hover { border-color: var(--coral); background: rgba(255, 107, 123, 0.16); }
+
+/* Lock Gate */
+.gate-wrap {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gate-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 26px 26px;
+  border-radius: 26px;
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-gold);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(246, 196, 83, 0.12);
+  text-align: center;
+  backdrop-filter: blur(14px);
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lock-emblem {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 196, 83, 0.25), rgba(61, 224, 214, 0.08));
+  border: 2px solid var(--border-gold);
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  box-shadow: 0 0 28px rgba(246, 196, 83, 0.28);
+}
+.gate-card h1 {
+  font-size: clamp(28px, 6.5vw, 36px);
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.gate-sub {
+  color: var(--ink-dim);
+  font-size: 15px;
+  margin: 0 0 20px;
+}
+.pw-row {
+  position: relative;
+  margin-bottom: 10px;
+}
+.pw-input {
+  width: 100%;
+  padding: 13px 48px 13px 16px;
+  border-radius: 14px;
+  border: 2px solid rgba(61, 224, 214, 0.5);
+  background: rgba(10, 8, 26, 0.92);
+  color: #fff;
+  font: 700 18px "Cairo", monospace;
+  text-align: center;
+  direction: ltr;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pw-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(246, 196, 83, 0.2);
+}
+.pw-input.shake {
+  animation: shake 0.42s ease;
+  border-color: var(--coral);
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+.eye-btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.eye-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.err {
+  color: var(--coral);
+  font-size: 14px;
+  font-weight: 800;
+  min-height: 1.6em;
+  margin: 4px 0 8px;
+}
+
+/* Unlocked View */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border-radius: 20px;
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-gold);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+.top-title h1 {
+  font-size: clamp(24px, 5vw, 34px);
+  color: var(--gold);
+}
+.top-title p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hint-bar {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(61, 224, 214, 0.09);
+  border: 1px solid rgba(61, 224, 214, 0.28);
+  color: #d7fbf8;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (max-width: 720px) {
+  .teams-grid { grid-template-columns: 1fr; }
+}
+
+.team-panel {
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface-card);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+.team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  color: #fff;
+}
+.team-head.a { background: linear-gradient(135deg, #d94b3d, #8c1d15); }
+.team-head.b { background: linear-gradient(135deg, #1ea87c, #0a523c); }
+.team-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 26px;
+  color: #fff;
+}
+.team-count {
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.step-list {
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.step-item {
+  display: grid;
+  grid-template-columns: 28px 34px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(14, 11, 34, 0.72);
+  border: 1px solid rgba(138, 126, 224, 0.2);
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, opacity 0.16s;
+  user-select: none;
+}
+.step-item:hover {
+  background: rgba(34, 28, 68, 0.9);
+  border-color: rgba(246, 196, 83, 0.45);
+}
+.step-item.checked {
+  opacity: 0.56;
+  border-color: rgba(61, 224, 214, 0.35);
+}
+.step-item.checked .place-name,
+.step-item.checked .pw-badge {
+  text-decoration: line-through;
+}
+.ck-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #161104;
+  background: transparent;
+}
+.step-item.checked .ck-box {
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+.step-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(246, 196, 83, 0.16);
+  border: 1px solid rgba(246, 196, 83, 0.42);
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+.place-name {
+  font-weight: 800;
+  font-size: 16px;
+  color: #fff;
+}
+.pw-badge {
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: rgba(246, 196, 83, 0.16);
+  border: 1.5px solid rgba(246, 196, 83, 0.5);
+  color: #ffe8a3;
+  font-weight: 800;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  main { max-width: none; padding: 0; }
+  .no-print { display: none !important; }
+  .top-bar {
+    background: #fff !important;
+    border: 2px solid #000 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+  .top-title h1, .top-title p { color: #000 !important; }
+  .teams-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .team-panel {
+    background: #fff !important;
+    border: 2px solid #000 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .team-head.a, .team-head.b {
+    background: #eee !important;
+    color: #000 !important;
+    border-bottom: 2px solid #000;
+  }
+  .team-head h2 { color: #000 !important; }
+  .team-count { background: #fff !important; color: #000 !important; border: 1px solid #000; }
+  .step-item {
+    background: #fff !important;
+    border: 1px solid #999 !important;
+    grid-template-columns: 30px 1fr auto;
+    opacity: 1 !important;
+  }
+  .ck-box { display: none !important; }
+  .step-num { background: #eee !important; color: #000 !important; border-color: #000 !important; }
+  .place-name { color: #000 !important; text-decoration: none !important; }
+  .pw-badge {
+    background: #f5f5f5 !important;
+    color: #000 !important;
+    border: 1.5px solid #000 !important;
+    text-decoration: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script>
+// Encrypted solution blob (password and answers are NOT stored in plaintext)
+const ENC = {
+  salt: "dJ1iQZfE4m5vdJWA/aJ/TQ==",
+  tag: "K+qmEZ5Z51x55l3TVKFfiQ==",
+  ct: "WHHFFXbQhELFg4weRgnre8mdU/NAGeiLtzfYjRUG1uEYXEZyN0ME7vxLrRyuWFxjYg/tCRl+VlCfJOLGb+4pWoe21QPsCvNEBMPpcl1K/et5/gpOv2Tv6gxlf94nccO7wqAGo065JISGgP6kTt2RZueNDNn4TOm5rcUFsZFspxpR2G9vaBG1W2HIQxA4Ras/2MZhhBS3h5t59GAAS8ZYVLn5I0X7LmHyy74eLW6eEkwti5kVCHW08gXW5bXHigF7RFLDkD+drjA9DNIMCU2fC3F4RN/xRP0hBDKZIoLfQrJYn+ktF5++PMiRW/PkiRjpVP103mb3DWWjVwWz7bVXOS3RgwG37wMjU2s4y5Xs6VVwEjaiH3okHOWYYqtnGTG/ly1qEtLXAwhxUTC9nA9xaUACZQrNmj5FvyH7x5z6WqCBinGW4Mi4tvX7aYtw9jfv5jYCMOSBzqu+cfT0hpoUuVA4+7o9Yg0/Rkg3nPQle5rp/kJPGZ6N7ISADmP/goCUsbqMsj36kcA9e6hkt9Rq9Q30rbhJ4rKtcqi4Qjo+MSu8Ja25XyST47191pZUk2xLgjy0gVfQvLWAxNYQ7VzCdNv9iNJIBOIL4dWHGo66vR/yWqX7fd2kNd4CtYAW5pqjXfjWiKhhj+kOyYmQzjQ8xFQbYC+RJTvj3jAge949dWhUtzmDem65SMKRS2pdE1sRktXmW3GnZpGT7wv5RvMNBINnRbYVXdlkK1/wvagZU6JY16/q3wNAtQh/squNPJ+PWNMJsudRioHC/AB45vKLK4FnOv2zC7F4uDHsVf916yO569UfTxJktyUPoHZw7iIjZmoqWAPaCRxLS5MBS1zi1NuihxBRIsYb"
+};
+
+// Pure-JS SHA-256 (works offline on file://, http:// LAN, and https://)
+const K = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+function sha256(msg) {
+  const len = msg.length;
+  const bitLen = len * 8;
+  const padLen = ((len + 9 + 63) & ~63);
+  const buf = new Uint8Array(padLen);
+  buf.set(msg);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(padLen - 4, bitLen >>> 0, false);
+
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,
+      h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let i = 0; i < padLen; i += 64) {
+    for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+    for (let j = 16; j < 64; j++) {
+      const s0 = rotr(w[j-15], 7) ^ rotr(w[j-15], 18) ^ (w[j-15] >>> 3);
+      const s1 = rotr(w[j-2], 17) ^ rotr(w[j-2], 19) ^ (w[j-2] >>> 10);
+      w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let j = 0; j < 64; j++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[j] + w[j]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d + t1) >>> 0; d=c; c=b; b=a; a=(t1 + t2) >>> 0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+    h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  const out = new Uint8Array(32);
+  const ov = new DataView(out.buffer);
+  [h0,h1,h2,h3,h4,h5,h6,h7].forEach((v, idx) => ov.setUint32(idx * 4, v, false));
+  return out;
+}
+
+function concat(...arrs) {
+  const total = arrs.reduce((n, a) => n + a.length, 0);
+  const out = new Uint8Array(total);
+  let p = 0;
+  for (const a of arrs) { out.set(a, p); p += a.length; }
+  return out;
+}
+function b64ToBytes(s) {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function decrypt(password) {
+  const enc = new TextEncoder();
+  const salt = b64ToBytes(ENC.salt);
+  const tag = b64ToBytes(ENC.tag);
+  const ct = b64ToBytes(ENC.ct);
+  const key = sha256(concat(salt, enc.encode(password)));
+  const pt = new Uint8Array(ct.length);
+  const ctr = new Uint8Array(4);
+  const cv = new DataView(ctr.buffer);
+  let pos = 0, blk = 0;
+  while (pos < ct.length) {
+    cv.setUint32(0, blk, false);
+    const pad = sha256(concat(key, salt, ctr));
+    for (let i = 0; i < pad.length && pos < ct.length; i++, pos++) {
+      pt[pos] = ct[pos] ^ pad[i];
+    }
+    blk++;
+  }
+  const check = sha256(concat(key, enc.encode("tag"), salt, pt));
+  let diff = 0;
+  for (let i = 0; i < 16; i++) diff |= check[i] ^ tag[i];
+  if (diff !== 0) return null;
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+const root = document.getElementById("root");
+const arNum = ["١","٢","٣","٤","٥","٦","٧","٨","٩"];
+
+function showGate() {
+  root.innerHTML = `
+    <div class="gate-wrap">
+      <form class="gate-card" id="gateForm" autocomplete="off">
+        <div class="lock-emblem" aria-hidden="true">🔐</div>
+        <h1>حل اللعبة — للمنظّم فقط</h1>
+        <p class="gate-sub">أدخل كلمة السر لعرض الأماكن وكلمات السر</p>
+        <div class="pw-row">
+          <input id="pw" class="pw-input" type="password" placeholder="Password" autocomplete="off" autofocus>
+          <button type="button" class="eye-btn" id="eye" aria-label="إظهار أو إخفاء كلمة السر">👁️</button>
+        </div>
+        <div class="err" id="err"></div>
+        <button type="submit" class="btn btn-gold">فتح الحل 🔑</button>
+      </form>
+    </div>`;
+
+  const pw = document.getElementById("pw");
+  const eye = document.getElementById("eye");
+  const err = document.getElementById("err");
+  pw.focus();
+
+  eye.onclick = () => {
+    const show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    eye.textContent = show ? "🙈" : "👁️";
+    pw.focus();
+  };
+
+  document.getElementById("gateForm").onsubmit = e => {
+    e.preventDefault();
+    let data = null;
+    try { data = decrypt(pw.value); } catch (_) { data = null; }
+    if (!data) {
+      err.textContent = "كلمة السر غير صحيحة";
+      pw.classList.remove("shake");
+      void pw.offsetWidth;
+      pw.classList.add("shake");
+      pw.select();
+      return;
+    }
+    showSolutions(data);
+  };
+}
+
+function showSolutions(teams) {
+  root.innerHTML = `
+    <header class="top-bar">
+      <div class="top-title">
+        <h1>🗝️ دليل المنظّم — كنز الكابتن نور</h1>
+        <p>الأماكن وكلمات السر لكل محطة بالترتيب (للمنظّم فقط)</p>
+      </div>
+      <div class="top-actions no-print">
+        <button type="button" class="btn btn-ghost" onclick="print()">🖨️ طباعة</button>
+        <button type="button" class="btn btn-ghost btn-danger" id="lockBtn">🔒 قفل الصفحة</button>
+      </div>
+    </header>
+    <div class="hint-bar no-print">اضغط على أي محطة لتعليمها أثناء توزيع الكروت أو متابعة الفرق ✅</div>
+    <div class="teams-grid">
+      ${teams.map(t => `
+        <section class="team-panel">
+          <div class="team-head ${t.id}">
+            <h2><span>${t.icon}</span><span>${t.name}</span></h2>
+            <span class="team-count">${t.steps.length} محطات</span>
+          </div>
+          <ol class="step-list">
+            ${t.steps.map(([place, word], i) => `
+              <li class="step-item" role="checkbox" aria-checked="false" tabindex="0">
+                <span class="ck-box" aria-hidden="true"></span>
+                <span class="step-num">${arNum[i] || i + 1}</span>
+                <span class="place-name">${place}</span>
+                <span class="pw-badge">${word}</span>
+              </li>`).join("")}
+          </ol>
+        </section>`).join("")}
+    </div>
+    <div class="footer-links no-print">
+      <a class="btn btn-ghost" href="index.html#cards">🖨️ صفحة كروت الطباعة (#cards)</a>
+      <a class="btn btn-ghost" href="index.html#reset">🔄 إعادة ضبط اللعبة (#reset)</a>
+    </div>`;
+
+  document.getElementById("lockBtn").onclick = showGate;
+  root.querySelectorAll(".step-item").forEach(item => {
+    const toggle = () => {
+      const on = item.classList.toggle("checked");
+      item.setAttribute("aria-checked", String(on));
+      item.querySelector(".ck-box").textContent = on ? "✓" : "";
+    };
+    item.onclick = toggle;
+    item.onkeydown = e => {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); }
+    };
+  });
+}
+
+showGate();
+</script>
+</body>
+</html>
