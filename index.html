@@ -341,21 +341,61 @@ input.lock-input.shake {
   50%      { box-shadow: 0 0 0 10px rgba(246, 196, 83, 0), 0 10px 28px rgba(0, 0, 0, 0.55); }
 }
 
-.vid-bar {
+.vid-segs {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.16);
-  pointer-events: none;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  direction: ltr;
+  z-index: 3;
 }
-.vid-fill {
+.vid-seg {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.vid-seg i {
+  display: block;
   width: 0%;
   height: 100%;
+  border-radius: 99px;
   background: linear-gradient(90deg, var(--cyan), var(--gold));
-  box-shadow: 0 0 10px rgba(246, 196, 83, 0.7);
   transition: width 0.08s linear;
+}
+.clip-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: #e6f9f8;
+  background: rgba(61, 224, 214, 0.14);
+  border: 1px solid rgba(61, 224, 214, 0.38);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.dots button.dot-btn {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: width 0.28s ease, background 0.28s ease;
+}
+.dots button.dot-btn.on {
+  width: 30px;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(246, 196, 83, 0.7);
+}
+.vid-preload {
+  display: none;
 }
 
 .sub-panel {
@@ -1803,10 +1843,11 @@ const storySubs=[
     [6.8, 12, "مين هيكسب السباق: فريق نوفا (NOVA) ولا فريق فولت (VOLT)؟"]
   ]
 ];
-let activeVid=null, syncRAF=0, autoPlayTried=false, vidMuted=false;
+let activeVid=null, syncRAF=0, endTimer=0, vidMuted=false, storyStarted=false;
 
 function stopStory(){
   if(syncRAF){cancelAnimationFrame(syncRAF);syncRAF=0}
+  if(endTimer){clearTimeout(endTimer);endTimer=0}
   if(activeVid){
     try{activeVid.pause()}catch(e){}
     activeVid.onended=null;
@@ -1815,22 +1856,30 @@ function stopStory(){
     activeVid.onpause=null;
     activeVid=null;
   }
+  const pre=document.getElementById("vidPreload");
+  if(pre){try{pre.removeAttribute("src");pre.load()}catch(e){}}
+}
+function updateSegments(idx, frac){
+  document.querySelectorAll("#vidSegs .vid-seg i").forEach((bar,i)=>{
+    if(i<idx)bar.style.width="100%";
+    else if(i===idx)bar.style.width=Math.min(100,Math.max(0,frac*100)).toFixed(1)+"%";
+    else bar.style.width="0%";
+  });
 }
 function updateSubCues(vid, idx, finished){
   const box=document.getElementById("subCues");
-  const fill=document.getElementById("vidFill");
   if(!box)return;
   const cues=storySubs[idx]||[];
   const spans=box.querySelectorAll(".sub-cue");
   if(finished){
     box.classList.remove("syncing");
     spans.forEach(s=>s.classList.remove("active","spoken"));
-    if(fill)fill.style.width="100%";
+    updateSegments(idx,1);
     return;
   }
   const t=vid?vid.currentTime:0;
   const dur=vid&&vid.duration?vid.duration:10;
-  if(fill)fill.style.width=Math.min(100,Math.max(0,(t/dur)*100)).toFixed(1)+"%";
+  updateSegments(idx,dur?t/dur:0);
   box.classList.add("syncing");
   let active=-1;
   for(let i=0;i<cues.length;i++){
@@ -1855,9 +1904,13 @@ function setVidOverlay(show, text){
   const ov=document.getElementById("vidOverlay");
   const pill=document.getElementById("vidPlayPill");
   const btn=document.getElementById("vidToggle");
+  const mainBtn=document.getElementById("next");
   if(ov)ov.classList.toggle("hidden",!show);
   if(pill&&text)pill.textContent=text;
   if(btn)btn.textContent=show?"▶️ تشغيل":"⏸️ إيقاف";
+  if(mainBtn&&storyStarted){
+    mainBtn.textContent=show?"▶️ كمّل القصة":"⏭️ كمّل لصفحة الفرق";
+  }
 }
 function playVideo(vid, idx, restart=false){
   if(!vid)return;
@@ -1868,17 +1921,64 @@ function playVideo(vid, idx, restart=false){
   const p=vid.play();
   if(p&&p.then){
     p.then(()=>{
+      storyStarted=true;
       setVidOverlay(false);
       startVidSync(vid,idx);
     }).catch(()=>{
-      setVidOverlay(true,"▶️ شغّل الفيديو بالصوت");
-      updateSubCues(vid,idx,true);
-      const fill=document.getElementById("vidFill");
-      if(fill)fill.style.width="0%";
+      setVidOverlay(true,"▶️ شغّل القصة");
+      updateSubCues(vid,idx,false);
+      updateSegments(idx,0);
     });
   }else{
+    storyStarted=true;
     setVidOverlay(false);
     startVidSync(vid,idx);
+  }
+}
+function loadStoryClip(idx, autoplay=false){
+  const vid=activeVid||document.getElementById("storyVid");
+  if(!vid||!storyVideos[idx])return;
+  if(syncRAF){cancelAnimationFrame(syncRAF);syncRAF=0}
+  if(endTimer){clearTimeout(endTimer);endTimer=0}
+  scene=idx;
+  const target=storyVideos[idx];
+  const curAttr=vid.getAttribute("src");
+  if(curAttr!==target){
+    vid.setAttribute("src",target);
+    try{vid.load()}catch(e){}
+  }
+  const wrap=document.getElementById("vidWrap");
+  if(wrap)wrap.classList.remove("is-fallback");
+  const fb=document.getElementById("vidFallback");
+  if(fb&&sceneSVGs[idx])fb.innerHTML=sceneSVGs[idx];
+  const ctrls=document.getElementById("vidCtrls");
+  if(ctrls)ctrls.style.display="";
+  const box=document.getElementById("subCues");
+  if(box){
+    const cues=storySubs[idx]||[[0,12,scenes[idx][1]]];
+    box.classList.remove("syncing");
+    box.innerHTML=cues.map(c=>`<span class="sub-cue">${c[2]}</span>`).join("");
+  }
+  const lbl=document.getElementById("clipLabel");
+  if(lbl)lbl.textContent=`المشهد ${arDigits[idx]||idx+1} من ${arDigits[storyVideos.length-1]||storyVideos.length}`;
+  document.querySelectorAll(".dots .dot-btn").forEach((d,i)=>d.classList.toggle("on",i===idx));
+  updateSegments(idx,0);
+  // Preload next clip silently for lag-free transition
+  const pre=document.getElementById("vidPreload");
+  if(pre){
+    if(storyVideos[idx+1]){
+      if(pre.getAttribute("src")!==storyVideos[idx+1]){
+        pre.setAttribute("src",storyVideos[idx+1]);
+        try{pre.load()}catch(e){}
+      }
+    }else{
+      pre.removeAttribute("src");
+    }
+  }
+  if(autoplay){
+    playVideo(vid,idx,true);
+  }else{
+    setVidOverlay(true,"▶️ شغّل القصة");
   }
 }
 
@@ -1994,94 +2094,124 @@ function render(){
     const sc=scenes[scene];
     if(sc){
       const curScene=scene;
+      storyStarted=false;
       const cues=storySubs[curScene]||[[0,12,sc[1]]];
       const cuesHTML=cues.map(c=>`<span class="sub-cue">${c[2]}</span>`).join("");
+      const segsHTML=storyVideos.map((_,i)=>`<button type="button" class="vid-seg" data-clip="${i}" aria-label="المشهد ${i+1}"><i></i></button>`).join("");
+      const dotsHTML=storyVideos.map((_,i)=>`<button type="button" class="dot-btn ${i===curScene?"on":""}" data-clip="${i}" aria-label="انتقل للمشهد ${i+1}"></button>`).join("");
       app.innerHTML=`<div class="intro-wrap screen-in">
         <h1>كنز الكابتن نور</h1>
         <div class="glass story-card">
           <div class="video-stage">
             <div class="vid-wrap" id="vidWrap">
               <video id="storyVid" src="${storyVideos[curScene]}" playsinline preload="auto"></video>
-              <div class="vid-fallback">${sceneSVGs[curScene]}</div>
-              <button type="button" class="vid-overlay" id="vidOverlay" aria-label="تشغيل الفيديو">
-                <span class="vid-play-pill" id="vidPlayPill">▶️ شغّل الفيديو بالصوت</span>
+              <video id="vidPreload" class="vid-preload" muted playsinline preload="auto"></video>
+              <div class="vid-fallback" id="vidFallback">${sceneSVGs[curScene]}</div>
+              <button type="button" class="vid-overlay" id="vidOverlay" aria-label="تشغيل القصة">
+                <span class="vid-play-pill" id="vidPlayPill">▶️ شغّل القصة</span>
               </button>
-              <div class="vid-bar" aria-hidden="true"><div class="vid-fill" id="vidFill"></div></div>
+              <div class="vid-segs" id="vidSegs" aria-label="تقدم مشاهد القصة">${segsHTML}</div>
             </div>
             <div class="sub-panel">
               <div class="sub-head">
-                <span class="sub-badge"><b>CC</b> الترجمة العربية</span>
-                <div class="vid-ctrls">
+                <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center">
+                  <span class="sub-badge"><b>CC</b> الترجمة العربية</span>
+                  <span class="clip-pill" id="clipLabel">المشهد ${arDigits[curScene]} من ${arDigits[storyVideos.length-1]}</span>
+                </div>
+                <div class="vid-ctrls" id="vidCtrls">
                   <button type="button" class="vid-ctrl primary" id="vidToggle">▶️ تشغيل</button>
-                  <button type="button" class="vid-ctrl" id="vidReplay" title="إعادة الفيديو">🔁 إعادة</button>
+                  <button type="button" class="vid-ctrl" id="vidReplay" title="إعادة القصة من الأول">🔁 من الأول</button>
                   <button type="button" class="vid-ctrl" id="vidMute" title="تشغيل أو كتم الصوت">${vidMuted||!sfxOn?"🔇":"🔊"}</button>
                 </div>
               </div>
               <div class="sub-cues" id="subCues">${cuesHTML}</div>
             </div>
           </div>
-          <div class="dots">${scenes.map((_,i)=>`<span class="${i===curScene?"on":""}"></span>`).join("")}</div>
+          <div class="dots">${dotsHTML}</div>
           <div class="story-actions">
-            <button class="btn btn-gold" id="next">${curScene<scenes.length-1?"كمّلوا الحكاية ◀":"اختاروا فريقكم ◀"}</button>
-            <button class="btn btn-ghost" id="skip">تخطي القصة</button>
+            <button class="btn btn-gold" id="next">▶️ شغّل القصة</button>
+            <button class="btn btn-ghost" id="skip">تخطي القصة ⏭️</button>
           </div>
         </div>
       </div>`;
       const vid=document.getElementById("storyVid");
       const wrap=document.getElementById("vidWrap");
-      const togglePlay=()=>{
+      activeVid=vid;
+      const startOrToggle=()=>{
         if(vid.paused||vid.ended){
           sfxOn=true;
           try{localStorage.setItem("hunt_sfx","1")}catch(e){}
           vidMuted=false;
-          playVideo(vid,curScene,vid.ended);
+          playVideo(vid,scene,vid.ended);
         }else{
           vid.pause();
         }
       };
-      activeVid=vid;
-      vid.onplay=()=>{setVidOverlay(false);startVidSync(vid,curScene)};
+      const goToTeams=()=>{
+        stopStory();
+        scene=scenes.length;
+        render();
+      };
+      vid.onplay=()=>{storyStarted=true;setVidOverlay(false);startVidSync(vid,scene)};
       vid.onpause=()=>{
         if(syncRAF){cancelAnimationFrame(syncRAF);syncRAF=0}
-        if(!vid.ended&&activeVid===vid)setVidOverlay(true,"▶️ كمّل الفيديو");
+        if(!vid.ended&&activeVid===vid)setVidOverlay(true,"▶️ كمّل القصة");
       };
       vid.onended=()=>{
         if(syncRAF){cancelAnimationFrame(syncRAF);syncRAF=0}
-        updateSubCues(vid,curScene,true);
-        setVidOverlay(true,"🔁 شغّل الفيديو تاني");
+        updateSubCues(vid,scene,true);
+        if(scene<storyVideos.length-1){
+          loadStoryClip(scene+1,true);
+        }else{
+          setVidOverlay(true,"✨ يلا نختار فريقكم!");
+          endTimer=setTimeout(goToTeams,750);
+        }
       };
       vid.onerror=()=>{
         wrap.classList.add("is-fallback");
-        updateSubCues(null,curScene,true);
-        const ctrls=document.querySelector(".vid-ctrls");
+        updateSubCues(null,scene,true);
+        const ctrls=document.getElementById("vidCtrls");
         if(ctrls)ctrls.style.display="none";
       };
-      vid.onclick=togglePlay;
-      document.getElementById("vidOverlay").onclick=togglePlay;
-      document.getElementById("vidToggle").onclick=togglePlay;
+      vid.onclick=startOrToggle;
+      document.getElementById("vidOverlay").onclick=startOrToggle;
+      document.getElementById("vidToggle").onclick=startOrToggle;
       document.getElementById("vidReplay").onclick=()=>{
         sfxOn=true;
         try{localStorage.setItem("hunt_sfx","1")}catch(e){}
         vidMuted=false;
-        playVideo(vid,curScene,true);
+        loadStoryClip(0,true);
       };
       document.getElementById("vidMute").onclick=e=>{
         vidMuted=!vidMuted;
         vid.muted=vidMuted;
         e.currentTarget.textContent=vidMuted?"🔇":"🔊";
       };
+      document.querySelectorAll("[data-clip]").forEach(btn=>btn.onclick=()=>{
+        const targetIdx=Number(btn.dataset.clip);
+        sfxOn=true;
+        try{localStorage.setItem("hunt_sfx","1")}catch(e){}
+        vidMuted=false;
+        loadStoryClip(targetIdx,true);
+      });
       document.getElementById("next").onclick=()=>{
-        stopStory();
-        sfx.hop();
-        scene++;
-        autoPlayTried=true;
-        render();
-        if(scenes[scene]&&activeVid)playVideo(activeVid,scene,true);
+        if(!storyStarted){
+          sfxOn=true;
+          try{localStorage.setItem("hunt_sfx","1")}catch(e){}
+          vidMuted=false;
+          playVideo(vid,scene,false);
+        }else if(vid.paused&&!vid.ended){
+          playVideo(vid,scene,false);
+        }else{
+          goToTeams();
+        }
       };
-      document.getElementById("skip").onclick=()=>{stopStory();scene=scenes.length;render()};
-      if(!autoPlayTried){
-        autoPlayTried=true;
-        playVideo(vid,curScene,false);
+      document.getElementById("skip").onclick=goToTeams;
+      // Preload clip 2 right away so transition from clip 1 -> 2 is seamless
+      const pre=document.getElementById("vidPreload");
+      if(pre&&storyVideos[curScene+1]){
+        pre.setAttribute("src",storyVideos[curScene+1]);
+        try{pre.load()}catch(e){}
       }
       return;
     }
@@ -2341,7 +2471,7 @@ function route(){
     try{localStorage.removeItem("hunt")}catch(e){}
     s={team:null,step:0,start:0,end:0};
     scene=0;
-    autoPlayTried=false;
+    storyStarted=false;
     pendingHero="skye";
     tipIdx=0;
     history.replaceState(null,"",location.pathname);
