@@ -944,13 +944,37 @@ input.lock-input.shake {
 
 .room {
   position: relative;
-  height: clamp(350px, 78vw, 460px);
-  border-radius: 24px;
+  height: clamp(410px, 72vw, 520px);
+  border-radius: 26px;
   overflow: hidden;
-  border: 2px solid rgba(246, 196, 83, 0.42);
-  background: #14102c;
-  box-shadow: var(--shadow-lg), inset 0 0 60px rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(246, 196, 83, 0.56);
+  background: #10201b;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(61, 224, 214, 0.2), inset 0 0 50px rgba(0, 0, 0, 0.45);
   margin-bottom: 22px;
+  perspective: 1100px;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* 3D Parallax Environment Layer */
+.env-layer {
+  position: absolute;
+  inset: -4%;
+  transform: translate3d(0px, 0px, 0) rotateX(0deg) rotateY(0deg) scale(1.06);
+  transform-style: preserve-3d;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+.env-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  display: block;
 }
 .room-bg {
   position: absolute;
@@ -960,114 +984,266 @@ input.lock-input.shake {
   display: block;
   pointer-events: none;
 }
+.env-fallback-only { opacity: 0; }
+.room.env-err .env-photo { opacity: 0; }
+.room.env-err .env-fallback-only { opacity: 1; }
 
-/* Torch flicker */
-.flame {
-  transform-origin: center bottom;
-  animation: flicker 1.4s ease-in-out infinite alternate;
-}
-.flame.f2 { animation-delay: -0.6s; animation-duration: 1.7s; }
-@keyframes flicker {
-  0%   { transform: scale(1, 0.94) rotate(-2deg); opacity: 0.9; }
-  50%  { transform: scale(1.06, 1.08) rotate(2deg); opacity: 1; }
-  100% { transform: scale(0.95, 1.02) rotate(-1deg); opacity: 0.88; }
-}
-
-/* Interactive Hotspots */
-.hotspot {
+/* Volumetric sunlit god-rays & depth vignette */
+.sunbeams {
   position: absolute;
+  inset: -20% -10% 0;
+  background:
+    linear-gradient(128deg, transparent 22%, rgba(255, 240, 182, 0.14) 30%, transparent 40%),
+    linear-gradient(122deg, transparent 48%, rgba(255, 248, 210, 0.11) 55%, transparent 64%),
+    linear-gradient(132deg, transparent 68%, rgba(127, 249, 241, 0.08) 74%, transparent 82%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: beamShift 9s ease-in-out infinite alternate;
+  z-index: 1;
+}
+@keyframes beamShift {
+  from { transform: translateX(-18px) rotate(-1deg); opacity: 0.72; }
+  to   { transform: translateX(18px) rotate(1deg); opacity: 1; }
+}
+.env-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 18, 16, 0.56) 0%, transparent 24%, transparent 66%, rgba(8, 14, 14, 0.62) 100%),
+    radial-gradient(ellipse 88% 82% at 50% 48%, transparent 56%, rgba(6, 12, 12, 0.56) 100%);
+  pointer-events: none;
   z-index: 2;
+}
+#envFx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Critterz Twig-and-Gold Compass HUD */
+.compass-hud {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(360px, 84%);
+  pointer-events: none;
+}
+.compass-dist {
+  font-family: "Cairo", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff5d6;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  margin-bottom: 0;
+  letter-spacing: 0.4px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.compass-bar {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.compass-svg {
+  width: 100%;
+  height: 28px;
+  display: block;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+}
+.compass-track {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: -2px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f6e7c1;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
+  direction: ltr;
+  transition: transform 0.25s ease-out;
+}
+.compass-pip {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: #fff4b8;
+  border: 1.5px solid #d99226;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0 0 10px rgba(246, 196, 83, 0.95);
+  transition: left 0.28s ease-out;
+}
+.biome-pill {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 5;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(12, 20, 18, 0.68);
+  border: 1px solid rgba(246, 196, 83, 0.45);
+  color: #fff6dc;
+  font-size: 12px;
+  font-weight: 800;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* Critterz Glowing 3D Diamond Waypoints */
+.wp {
+  position: absolute;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 10px 14px 9px;
-  min-width: 96px;
-  border-radius: 18px;
-  border: 2px solid rgba(61, 224, 214, 0.65);
-  background: rgba(16, 13, 38, 0.84);
+  padding: 0;
+  border: 0;
+  background: none;
   color: #fff;
   cursor: pointer;
-  font: 800 14px/1.2 "Cairo", "Tahoma", sans-serif;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 0 22px rgba(61, 224, 214, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  animation: bob 3s ease-in-out infinite;
+  font: 800 13px/1.2 "Cairo", "Tahoma", sans-serif;
+  transform: translate(-50%, -50%);
+  animation: wpFloat 3.2s ease-in-out infinite;
+  transition: filter 0.2s ease;
 }
-.hotspot:hover {
-  transform: scale(1.09) !important;
-  border-color: var(--gold);
-  box-shadow: 0 0 28px rgba(246, 196, 83, 0.6), 0 12px 26px rgba(0, 0, 0, 0.55);
+.wp:hover, .wp:focus-visible {
+  outline: none;
+  filter: brightness(1.15);
 }
-.hotspot .hs-ico {
-  font-size: clamp(28px, 7.2vw, 38px);
+.wp:hover .wp-diamond {
+  transform: rotate(45deg) scale(1.18);
+  box-shadow: 0 0 0 6px rgba(246, 196, 83, 0.28), 0 0 32px rgba(246, 196, 83, 0.95);
+}
+.wp-diamond {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  transform: rotate(45deg);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(28, 38, 42, 0.9), rgba(14, 18, 28, 0.92));
+  border: 2.5px solid #fff2b2;
+  box-shadow: 0 0 0 5px rgba(246, 196, 83, 0.2), 0 0 24px rgba(246, 196, 83, 0.65), 0 8px 18px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.wp-diamond::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 240, 178, 0.55);
+  animation: wpRing 2.1s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes wpRing {
+  0%   { transform: scale(0.86); opacity: 0.9; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+.wp-diamond span {
+  transform: rotate(-45deg);
+  font-size: 21px;
   line-height: 1;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
 }
-.hotspot.h-note { top: 21%; right: 7%; animation-delay: 0s; }
-.hotspot.h-aim  { top: 10%; left: 50%; transform: translateX(-50%); animation-name: bobCenter; animation-delay: -1s; border-color: rgba(246, 196, 83, 0.72); box-shadow: 0 0 24px rgba(246, 196, 83, 0.38), 0 10px 24px rgba(0, 0, 0, 0.45); }
-.hotspot.h-lock { top: 24%; left: 7%; animation-delay: -1.8s; border-color: rgba(255, 196, 102, 0.8); }
-.hotspot.h-aim:hover { transform: translateX(-50%) scale(1.09) !important; }
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+.wp-note .wp-diamond {
+  border-color: #9ffcf6;
+  box-shadow: 0 0 0 5px rgba(61, 224, 214, 0.22), 0 0 24px rgba(61, 224, 214, 0.72), 0 8px 18px rgba(0, 0, 0, 0.6);
 }
-@keyframes bobCenter {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(-7px); }
+.wp-note .wp-diamond::before { border-color: rgba(127, 249, 241, 0.6); }
+.wp-lock .wp-diamond {
+  border-color: #ffd37a;
+  box-shadow: 0 0 0 5px rgba(255, 166, 77, 0.24), 0 0 26px rgba(255, 166, 77, 0.78), 0 8px 18px rgba(0, 0, 0, 0.6);
 }
-@media (max-width: 480px) {
-  .room { height: 420px; }
-  .hotspot { min-width: 80px; padding: 7px 10px; font-size: 12px; gap: 3px; }
-  .hotspot .hs-ico { font-size: 26px; }
-  .hotspot.h-note { top: 20%; right: 3.5%; }
-  .hotspot.h-aim  { top: 5%; }
-  .hotspot.h-lock { top: 20%; left: 3.5%; }
-  .speech { max-width: 215px; font-size: 12px; padding: 6px 12px; margin-bottom: 11px; }
-  .hero-medallion { width: 108px; height: 108px; }
-  .hero-stage { bottom: 3%; }
+.wp-label {
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(12, 16, 24, 0.82);
+  border: 1px solid rgba(246, 196, 83, 0.48);
+  color: #fff8e2;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+}
+.wp-note .wp-label { border-color: rgba(61, 224, 214, 0.55); }
+.wp-note { top: 44%; left: 79%; animation-delay: 0s; }
+.wp-aim  { top: 34%; left: 50%; animation-delay: -1s; }
+.wp-lock { top: 45%; left: 21%; animation-delay: -1.8s; }
+@keyframes wpFloat {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+  50%      { transform: translate(-50%, -50%) translateY(-8px); }
 }
 
-/* Chosen Character in the Room */
+/* Walkable 3D-Scaled Hero inside Forest Clearing */
 .hero-stage {
   position: absolute;
-  bottom: 4%;
   left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
+  top: 76%;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: enterStage 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: translate(-50%, -78%) scale(1);
+  transition: left 0.52s cubic-bezier(0.22, 1, 0.36, 1), top 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: enterStage3D 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes enterStage {
-  0%   { opacity: 0; transform: translateX(calc(-50% + 52vw)) translateY(10px) rotate(8deg) scale(0.85); }
-  55%  { opacity: 1; transform: translateX(calc(-50% + 12vw)) translateY(-14px) rotate(-5deg) scale(1); }
-  100% { opacity: 1; transform: translateX(-50%) translateY(0) rotate(0deg) scale(1); }
+@keyframes enterStage3D {
+  from { opacity: 0; transform: translate(-50%, -62%) scale(0.76); }
+  to   { opacity: 1; }
+}
+.hero-stage.walking .hero-medallion {
+  animation: heroWalkHop 0.28s ease-in-out 2;
+}
+@keyframes heroWalkHop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35%      { transform: translateY(-14px) rotate(-4deg); }
+  70%      { transform: translateY(-4px) rotate(4deg); }
 }
 .speech {
-  max-width: min(260px, 76vw);
-  padding: 7px 14px;
+  max-width: min(230px, 66vw);
+  padding: 6px 13px;
   margin-bottom: 10px;
   border-radius: 16px;
   background: rgba(255, 250, 235, 0.96);
   color: #1a1430;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   text-align: center;
   position: relative;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
   border: 2px solid var(--gold);
   animation: popBubble 0.35s ease;
+  pointer-events: none;
 }
 .speech::after {
   content: "";
   position: absolute;
-  bottom: -9px;
+  bottom: -8px;
   left: 50%;
   transform: translateX(-50%) rotate(45deg);
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   background: rgba(255, 250, 235, 0.96);
   border-right: 2px solid var(--gold);
   border-bottom: 2px solid var(--gold);
@@ -1078,8 +1254,8 @@ input.lock-input.shake {
 }
 .hero-medallion {
   position: relative;
-  width: clamp(104px, 24vw, 134px);
-  height: clamp(104px, 24vw, 134px);
+  width: clamp(92px, 21vw, 118px);
+  height: clamp(92px, 21vw, 118px);
   padding: 0;
   border: 0;
   background: none;
@@ -1091,11 +1267,11 @@ input.lock-input.shake {
 }
 @keyframes heroIdle {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-5px); }
 }
 @keyframes heroHop {
   0%   { transform: translateY(0) scale(1); }
-  40%  { transform: translateY(-20px) scale(1.08); }
+  40%  { transform: translateY(-18px) scale(1.08); }
   75%  { transform: translateY(3px) scale(0.95); }
   100% { transform: translateY(0) scale(1); }
 }
@@ -1104,8 +1280,8 @@ input.lock-input.shake {
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid var(--gold);
-  box-shadow: 0 0 0 4px rgba(246, 196, 83, 0.22), 0 0 32px rgba(246, 196, 83, 0.45), 0 14px 28px rgba(0, 0, 0, 0.6);
+  border: 3.5px solid #fff0b8;
+  box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.4), 0 0 28px rgba(246, 196, 83, 0.55), 0 12px 24px rgba(0, 0, 0, 0.65);
   display: block;
 }
 .hero-badge {
@@ -1113,21 +1289,54 @@ input.lock-input.shake {
   bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 2px 12px;
+  padding: 2px 11px;
   border-radius: 99px;
-  background: linear-gradient(180deg, #ffe08a, var(--gold-deep));
+  background: linear-gradient(180deg, #ffe394, var(--gold-deep));
   color: #1c1304;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
 }
 .hero-shadow {
-  width: 96px;
+  width: 84px;
   height: 16px;
-  margin-top: 8px;
+  margin-top: 6px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58) 0%, transparent 72%);
+  background: radial-gradient(ellipse, rgba(4, 8, 6, 0.72) 0%, transparent 72%);
+  box-shadow: 0 0 16px rgba(61, 224, 214, 0.25);
+  pointer-events: none;
+}
+
+.walk-hint {
+  position: absolute;
+  bottom: 9px;
+  left: 12px;
+  z-index: 4;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 248, 220, 0.85);
+  background: rgba(10, 16, 14, 0.62);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .room { height: 450px; }
+  .biome-pill { top: 58px; right: 50%; transform: translateX(50%); font-size: 11px; padding: 2px 10px; white-space: nowrap; }
+  .compass-hud { width: 92%; top: 7px; }
+  .wp-diamond { width: 38px; height: 38px; }
+  .wp-diamond span { font-size: 18px; }
+  .wp-label { font-size: 11px; padding: 2px 8px; }
+  .wp-note { top: 41%; left: 79%; }
+  .wp-aim  { top: 28%; left: 50%; }
+  .wp-lock { top: 41%; left: 21%; }
+  .hero-medallion { width: 84px; height: 84px; }
+  .hero-stage { top: 82%; }
+  .speech { max-width: 180px; font-size: 11px; padding: 4px 10px; margin-bottom: 6px; }
+  .walk-hint { display: none; }
 }
 
 /* Snaking Maze */
@@ -2009,6 +2218,88 @@ const sfx={
   hop:()=>tone([[420,0.08,"sine",0.06],[620,0.12,"sine",0.06]])
 };
 
+// === 3D Critterz Biomes & Firefly FX ===
+const biomes=[
+  {img:"assets/env_village.jpg", label:"🌿 قرية الغابة السحرية", tint:"rgba(255, 232, 138, "},
+  {img:"assets/env_ruins.jpg",   label:"🏮 أطلال الفوانيس",      tint:"rgba(127, 249, 241, "},
+  {img:"assets/env_vault.jpg",   label:"✨ معبد خزنة الكنز",     tint:"rgba(255, 206, 102, "}
+];
+const twigCompassSVG=`<svg class="compass-svg" viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="twigG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b5d33"/><stop offset="50%" stop-color="#b8844c"/><stop offset="100%" stop-color="#7c522c"/>
+    </linearGradient>
+  </defs>
+  <!-- Branch line -->
+  <path d="M18 18 Q95 14 180 18 T342 18" fill="none" stroke="url(#twigG)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 17 Q95 13 180 17 T338 17" fill="none" stroke="#e9c88a" stroke-width="1.3" opacity="0.65"/>
+  <!-- Side twig leaves -->
+  <path d="M22 18 L6 10 L18 15 Z" fill="#6ab04c"/><path d="M24 19 L10 26 L20 20 Z" fill="#4a8d35"/>
+  <path d="M338 18 L354 10 L342 15 Z" fill="#6ab04c"/><path d="M336 19 L350 26 L340 20 Z" fill="#4a8d35"/>
+  <!-- Gold tick marks -->
+  <g stroke="#f6e0a4" stroke-width="1.5" opacity="0.85">
+    <line x1="65" y1="14" x2="65" y2="21"/><line x1="100" y1="13" x2="100" y2="22"/>
+    <line x1="140" y1="14" x2="140" y2="21"/><line x1="180" y1="11" x2="180" y2="24"/>
+    <line x1="220" y1="14" x2="220" y2="21"/><line x1="260" y1="13" x2="260" y2="22"/>
+    <line x1="295" y1="14" x2="295" y2="21"/>
+  </g>
+</svg>`;
+let envRAF=0, sparks=[];
+function stopEnvFx(){if(envRAF){cancelAnimationFrame(envRAF);envRAF=0}sparks=[]}
+function addSparkBurst(nx,ny,count=10){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2, spd=0.002+Math.random()*0.006;
+    sparks.push({x:nx,y:ny,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd-0.002,life:1,r:2+Math.random()*2.8});
+  }
+}
+function startEnvFx(canvas, tint){
+  stopEnvFx();
+  if(!canvas||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const flies=Array.from({length:22},()=>({
+    x:Math.random(), y:Math.random()*0.88,
+    vx:(Math.random()-0.5)*0.00055, vy:(Math.random()-0.5)*0.0004,
+    r:1.6+Math.random()*2.6, ph:Math.random()*6.28
+  }));
+  const resize=()=>{
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const w=canvas.clientWidth||600, h=canvas.clientHeight||420;
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+      canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    return [w,h];
+  };
+  let t=0;
+  const tick=()=>{
+    if(!document.body.contains(canvas)){stopEnvFx();return}
+    const [w,h]=resize();
+    ctx.clearRect(0,0,w,h);
+    t+=0.03;
+    for(const f of flies){
+      f.x+=f.vx; f.y+=f.vy;
+      if(f.x<0)f.x=1; if(f.x>1)f.x=0;
+      if(f.y<0)f.y=0.88; if(f.y>0.9)f.y=0.04;
+      const a=0.25+0.6*(0.5+0.5*Math.sin(t+f.ph));
+      const g=ctx.createRadialGradient(f.x*w,f.y*h,0,f.x*w,f.y*h,f.r*4.2);
+      g.addColorStop(0,tint+a.toFixed(2)+")");
+      g.addColorStop(1,tint+"0)");
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(f.x*w,f.y*h,f.r*4.2,0,Math.PI*2); ctx.fill();
+    }
+    for(let i=sparks.length-1;i>=0;i--){
+      const sp=sparks[i];
+      sp.x+=sp.vx; sp.y+=sp.vy; sp.vy+=0.00015; sp.life-=0.032;
+      if(sp.life<=0){sparks.splice(i,1);continue}
+      ctx.fillStyle=`rgba(255,232,140,${sp.life.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(sp.x*w,sp.y*h,sp.r*sp.life,0,Math.PI*2); ctx.fill();
+    }
+    envRAF=requestAnimationFrame(tick);
+  };
+  envRAF=requestAnimationFrame(tick);
+}
+
 // === Helpers & State ===
 const app=document.getElementById("app");
 const arDigits=["١","٢","٣","٤","٥","٦","٧","٨","٩"];
@@ -2371,14 +2662,41 @@ function render(){
   app.innerHTML=`<div class="screen-in">${hud}${journal}
     <div class="room-head">
       <h2>الأوضة ${s.step+1} من ${t.path.length}</h2>
-      <span class="room-tip">اضغطوا على العلامات جوه الأوضة</span>
+      <span class="room-tip">اضغطوا على العلامات أو المسوا الأرض عشان ${h.name} يتمشّى</span>
     </div>
-    <div class="room">
-      ${roomBG}
-      <button class="hotspot h-note" id="note" type="button"><span class="hs-ico">✉️</span><span>رسالة الكابتن</span></button>
-      <button class="hotspot h-aim" id="aim" type="button"><span class="hs-ico">🎯</span><span>التحدي</span></button>
-      <button class="hotspot h-lock" id="lock" type="button"><span class="hs-ico">🔒</span><span>القفل السري</span></button>
-      <div class="hero-stage">
+    <div class="room" id="room3d">
+      <div class="env-layer" id="envLayer">
+        <div class="env-fallback-only">${roomBG}</div>
+        <img class="env-photo" id="envPhoto" src="${biomes[Math.min(2,Math.floor(s.step/3))].img}" alt="${biomes[Math.min(2,Math.floor(s.step/3))].label}">
+      </div>
+      <div class="sunbeams" aria-hidden="true"></div>
+      <canvas id="envFx" aria-hidden="true"></canvas>
+      <div class="env-vignette" aria-hidden="true"></div>
+
+      <div class="compass-hud" aria-hidden="true">
+        <div class="compass-dist" id="compDist">25 m</div>
+        <div class="compass-bar">
+          ${twigCompassSVG}
+          <div class="compass-track" id="compTrack"><span>NW</span><span>N</span><span>NE</span><span>E</span><span>SE</span></div>
+          <div class="compass-pip" id="compPip"></div>
+        </div>
+      </div>
+      <div class="biome-pill">${biomes[Math.min(2,Math.floor(s.step/3))].label}</div>
+
+      <button class="wp wp-note" id="note" type="button" aria-label="رسالة الكابتن">
+        <span class="wp-diamond"><span>✉️</span></span>
+        <span class="wp-label">رسالة الكابتن</span>
+      </button>
+      <button class="wp wp-aim" id="aim" type="button" aria-label="التحدي">
+        <span class="wp-diamond"><span>🎯</span></span>
+        <span class="wp-label">التحدي</span>
+      </button>
+      <button class="wp wp-lock" id="lock" type="button" aria-label="القفل السري">
+        <span class="wp-diamond"><span>🔒</span></span>
+        <span class="wp-label">القفل السري</span>
+      </button>
+
+      <div class="hero-stage" id="heroStage">
         <div class="speech" id="heroSpeech">${h.lines[tipIdx%h.lines.length]}</div>
         <button class="hero-medallion" id="heroTap" type="button" aria-label="${h.name}">
           <img src="${h.img}" alt="${h.name}">
@@ -2386,6 +2704,7 @@ function render(){
         </button>
         <div class="hero-shadow" aria-hidden="true"></div>
       </div>
+      <div class="walk-hint">✨ اضغط على الممر للمشي</div>
     </div>
     <div class="maze-wrap">
       <h2><span>🌀 المتاهة</span><small>${s.step} / ${t.path.length} مفتوحة</small></h2>
@@ -2395,6 +2714,62 @@ function render(){
 
   clock();
   document.getElementById("sfxBtn").onclick=toggleSfx;
+
+  const roomEl=document.getElementById("room3d");
+  const envLayer=document.getElementById("envLayer");
+  const envPhoto=document.getElementById("envPhoto");
+  const heroStage=document.getElementById("heroStage");
+  const compPip=document.getElementById("compPip");
+  const compDist=document.getElementById("compDist");
+  const compTrack=document.getElementById("compTrack");
+  const biome=biomes[Math.min(2,Math.floor(s.step/3))];
+
+  envPhoto.onerror=()=>roomEl.classList.add("env-err");
+  startEnvFx(document.getElementById("envFx"), biome.tint);
+
+  // Subtle 3D camera parallax tilt on pointer move
+  const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(!reduced){
+    roomEl.addEventListener("pointermove",e=>{
+      const r=roomEl.getBoundingClientRect();
+      const nx=((e.clientX-r.left)/r.width)-0.5;
+      const ny=((e.clientY-r.top)/r.height)-0.5;
+      envLayer.style.transform=`translate3d(${(-nx*16).toFixed(1)}px,${(-ny*10).toFixed(1)}px,0) rotateX(${(-ny*2.4).toFixed(2)}deg) rotateY(${(nx*3.2).toFixed(2)}deg) scale(1.06)`;
+      if(compTrack)compTrack.style.transform=`translateX(${(-nx*14).toFixed(1)}px)`;
+    });
+    roomEl.addEventListener("pointerleave",()=>{
+      envLayer.style.transform="translate3d(0px,0px,0) rotateX(0deg) rotateY(0deg) scale(1.06)";
+      if(compTrack)compTrack.style.transform="translateX(0px)";
+    });
+  }
+
+  // Interactive 3D walk-to-point on the mossy forest path
+  let walkTimer=0;
+  function walkTo(px, py){
+    const cx=Math.min(84,Math.max(16,px));
+    const cy=Math.min(86,Math.max(58,py));
+    const depthScale=0.72+((cy-58)/28)*0.34;
+    heroStage.style.left=cx.toFixed(1)+"%";
+    heroStage.style.top=cy.toFixed(1)+"%";
+    heroStage.style.transform=`translate(-50%,-78%) scale(${depthScale.toFixed(2)})`;
+    heroStage.classList.add("walking");
+    clearTimeout(walkTimer);
+    walkTimer=setTimeout(()=>heroStage.classList.remove("walking"),560);
+    addSparkBurst(cx/100,cy/100,12);
+    if(compPip)compPip.style.left=(50+(cx-50)*0.48).toFixed(1)+"%";
+    if(compDist)compDist.textContent=Math.max(6,Math.round(28-((86-cy)*0.55)))+" m";
+  }
+
+  roomEl.addEventListener("click",e=>{
+    if(e.target.closest(".wp, #heroTap"))return;
+    const r=roomEl.getBoundingClientRect();
+    const px=((e.clientX-r.left)/r.width)*100;
+    const py=((e.clientY-r.top)/r.height)*100;
+    if(py>=48){
+      sfx.hop();
+      walkTo(px,py);
+    }
+  });
 
   const tap=document.getElementById("heroTap");
   tap.onclick=()=>{
@@ -2408,18 +2783,22 @@ function render(){
     tap.classList.remove("hop");
     void tap.offsetWidth;
     tap.classList.add("hop");
+    addSparkBurst(parseFloat(heroStage.style.left||50)/100,parseFloat(heroStage.style.top||76)/100,10);
   };
 
-  document.getElementById("note").onclick=()=>{
+  function visitWaypoint(wx, wy, fn){
     sfx.hop();
+    walkTo(wx, wy);
+    setTimeout(fn, reduced?0:290);
+  }
+
+  document.getElementById("note").onclick=()=>visitWaypoint(74, 62, ()=>{
     pop(`<div class="modal-ico">✉️</div><h2>رسالة الكابتن</h2><p class="modal-text">${st[here][0]}</p>`);
-  };
-  document.getElementById("aim").onclick=()=>{
-    sfx.hop();
+  });
+  document.getElementById("aim").onclick=()=>visitWaypoint(50, 58, ()=>{
     pop(`<div class="modal-ico">🎯</div><h2>المطلوب منكم</h2><p class="modal-text">${st[here][1]}</p><p class="modal-note">وبعدها دوّروا على كارت فريقكم.</p>`);
-  };
-  document.getElementById("lock").onclick=()=>{
-    sfx.hop();
+  });
+    document.getElementById("lock").onclick=()=>visitWaypoint(26, 62, ()=>{
     pop(`<div class="modal-ico">🔒</div><h2>القفل السري</h2>
       <p class="modal-note">اكتبوا كلمة السر الموجودة على كارت ${t.name}</p>
       <input id="w" class="lock-input" placeholder="اكتبوا كلمة السر" autocomplete="off">
@@ -2453,7 +2832,7 @@ function render(){
     };
     document.getElementById("go").onclick=check;
     w.onkeydown=e=>{if(e.key==="Enter")check()};
-  };
+  });
 }
 
 function toggleSfx(){
@@ -2467,6 +2846,7 @@ function toggleSfx(){
 // المنظّم: افتح الرابط وفي آخره #reset لإعادة اللعبة
 function route(){
   stopStory();
+  stopEnvFx();
   if(location.hash==="#reset"){
     try{localStorage.removeItem("hunt")}catch(e){}
     s={team:null,step:0,start:0,end:0};
