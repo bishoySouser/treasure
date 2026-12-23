@@ -886,6 +886,13 @@ input.lock-input.shake {
     grid-template-columns: 1fr auto;
     gap: 8px 10px;
   }
+  .hud-team { white-space: nowrap; font-size: 10.5px; }
+  .hud-clock-wrap {
+    grid-column: 1 / -1;
+    order: 2;
+    justify-content: space-between;
+  }
+  .hud-clock-wrap #time { flex: 1; text-align: center; }
   .hud-prog {
     grid-column: 1 / -1;
     order: 3;
@@ -1339,102 +1346,309 @@ input.lock-input.shake {
   .walk-hint { display: none; }
 }
 
-/* Snaking Maze */
-.maze-wrap {
-  padding: 16px;
-  border-radius: 22px;
-  background: rgba(18, 15, 42, 0.85);
-  border: 1.5px solid var(--border);
-  box-shadow: var(--shadow-lg);
+/* HUD Map Button */
+.map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #fff2b2;
+  background: linear-gradient(180deg, #ffe28c 0%, var(--gold) 55%, var(--gold-deep) 100%);
+  color: #1c1304;
+  font: 800 14px/1.2 "Cairo", "Tahoma", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 0 16px rgba(246, 196, 83, 0.42), 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
-.maze-wrap h2 {
-  margin: 0 0 12px;
+.map-btn:hover {
+  transform: translateY(-1px) scale(1.04);
+  filter: brightness(1.06);
+  box-shadow: 0 0 22px rgba(246, 196, 83, 0.65), 0 6px 14px rgba(0, 0, 0, 0.42);
+}
+.map-btn:active { transform: scale(0.96); }
+
+/* Accordion-Folded Adventure Map Modal */
+#mapModal {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgba(8, 6, 18, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  animation: fadeIn 0.22s ease;
+}
+.map-desk {
+  position: relative;
+  width: min(100%, 960px);
+  max-height: 94vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 26px;
+  padding: 16px 18px 22px;
+  background:
+    repeating-linear-gradient(180deg, rgba(168, 114, 58, 0.22) 0 2px, transparent 2px 38px),
+    linear-gradient(180deg, #f3cfa0 0%, #e9bd84 52%, #b57c48 52%, #8e5a2e 100%);
+  border: 3px solid #f6c453;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.map-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: clamp(22px, 5vw, 28px);
-}
-.maze-wrap h2 small {
-  font-family: "Cairo", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-dim);
-}
-.maze {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  flex-wrap: wrap;
   gap: 10px;
-  padding: 12px;
-  border-radius: 16px;
-  background: rgba(10, 8, 24, 0.86);
-  border: 2px solid rgba(138, 126, 224, 0.3);
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 250, 238, 0.94);
+  border: 2.5px solid #6e4422;
+  color: #3a2310;
+  box-shadow: 0 6px 16px rgba(68, 36, 10, 0.26);
 }
-.cell {
+.map-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.map-who img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--team);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+.map-who strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #3a2310;
+  line-height: 1.2;
+}
+.map-who small {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--team);
+}
+.map-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #6e4422;
+  color: #fff6dc;
+  font-size: 13px;
+  font-weight: 800;
+}
+.map-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #6e4422;
+  background: #ff6b6b;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+.map-close:hover { transform: scale(1.08); }
+
+.map-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 14px 4px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.fold-map {
   position: relative;
+  width: 100%;
+  min-width: 740px;
+  aspect-ratio: 900 / 450;
+  margin: 0 auto;
+  filter: drop-shadow(0 18px 20px rgba(42, 22, 6, 0.48));
+}
+.fold-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* 3D Wooden Tree-Stump Station Nodes */
+.stump-node {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -56%);
+  width: 82px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  z-index: 4;
+  pointer-events: none;
+}
+.stump-node.now {
+  z-index: 6;
+}
+.stump-stars {
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
-  gap: 3px;
-  min-height: 92px;
-  padding: 10px 6px;
-  border-radius: 16px 16px 6px 6px;
-  background: linear-gradient(180deg, rgba(44, 38, 80, 0.72), rgba(24, 20, 48, 0.92));
-  border: 1.5px solid rgba(138, 126, 224, 0.25);
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-dim);
-  transition: transform 0.2s ease;
+  gap: 1px;
+  margin-bottom: -6px;
+  font-size: 17px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  z-index: 3;
 }
-.cell .num {
-  position: absolute;
-  top: 5px;
-  right: 7px;
-  font-size: 11px;
-  font-weight: 800;
-  opacity: 0.65;
+.stump-stars .mid { font-size: 21px; margin-bottom: 3px; }
+.stump-stars.gold { color: #ffd43b; }
+.stump-stars.silver {
+  color: #dfe6ec;
+  filter: grayscale(1) brightness(1.1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+  opacity: 0.9;
 }
-.cell.done {
-  background: linear-gradient(160deg, var(--team), rgba(14, 12, 34, 0.92));
-  border-color: rgba(246, 196, 83, 0.62);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px rgba(0, 0, 0, 0.32);
+.stump-hero {
+  position: relative;
+  margin-bottom: -6px;
+  z-index: 5;
+  animation: heroBounceMap 1.5s ease-in-out infinite alternate;
 }
-.cell.done .ck {
-  position: absolute;
-  top: 5px;
-  left: 6px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--gold);
-  color: #1c1304;
-  font-size: 11px;
-  font-weight: 900;
-  display: grid;
-  place-items: center;
+@keyframes heroBounceMap {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-7px); }
 }
-.cell.now {
-  background: linear-gradient(180deg, #3c2f63 0%, #241c44 100%);
-  border: 2.5px solid var(--gold);
-  color: #fff7dc;
-  box-shadow: 0 0 24px rgba(246, 196, 83, 0.45);
-  animation: cellPulse 1.5s ease-in-out infinite;
-}
-@keyframes cellPulse {
-  0%, 100% { transform: translateY(0); box-shadow: 0 0 18px rgba(246, 196, 83, 0.4); }
-  50% { transform: translateY(-4px); box-shadow: 0 0 30px rgba(246, 196, 83, 0.72); }
-}
-.cell-avatar {
-  width: 40px;
-  height: 40px;
+.stump-hero img {
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2.5px solid var(--gold);
-  box-shadow: 0 0 10px rgba(246, 196, 83, 0.5);
+  border: 3px solid #fff7c8;
+  box-shadow: 0 0 0 4px rgba(255, 214, 51, 0.55), 0 0 22px rgba(255, 214, 51, 0.95), 0 6px 12px rgba(0, 0, 0, 0.45);
+  display: block;
 }
-.cell .door-ico { font-size: 24px; line-height: 1; }
+.stump-goal-ico {
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: -4px;
+  z-index: 4;
+  filter: drop-shadow(0 0 12px rgba(255, 214, 51, 0.95)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+  animation: goalBob 1.7s ease-in-out infinite alternate;
+}
+@keyframes goalBob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-6px); }
+}
+.stump-wrap {
+  position: relative;
+  width: 68px;
+  height: 58px;
+}
+.stump-node.now .stump-wrap {
+  filter: drop-shadow(0 0 18px rgba(255, 232, 77, 0.98)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+  animation: stumpGlow 1.5s ease-in-out infinite alternate;
+}
+@keyframes stumpGlow {
+  from { transform: scale(1); }
+  to   { transform: scale(1.07); }
+}
+.stump-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stump-num {
+  position: absolute;
+  inset: 16px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cairo", sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff8de;
+  text-shadow: 0 2px 4px rgba(58, 28, 6, 0.95);
+  letter-spacing: 0.5px;
+}
+.stump-node.now .stump-num { color: #3a2304; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75); }
+.stump-pill {
+  margin-top: -2px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(34, 24, 14, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: #fff7e2;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.stump-node.done .stump-pill {
+  background: var(--team);
+  border-color: #f6c453;
+}
+.stump-node.now .stump-pill {
+  background: linear-gradient(180deg, #ffe875, #e69d12);
+  border-color: #fff8d6;
+  color: #2b1802;
+  box-shadow: 0 0 12px rgba(255, 224, 85, 0.85);
+}
+
+/* Desk props: brass compass & magnifying glass */
+.desk-props {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -36px;
+  padding: 0 6px;
+  pointer-events: none;
+  z-index: 8;
+}
+.prop-compass { width: clamp(68px, 10vw, 102px); height: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45)); }
+.prop-glass   { width: clamp(78px, 12vw, 122px); height: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.42)); }
+.map-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(58, 35, 16, 0.86);
+  color: #fff4d8;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 640px) {
+  .map-desk { padding: 12px 10px 16px; border-radius: 20px; }
+  .map-topbar { flex-wrap: nowrap; border-radius: 18px; padding: 7px 10px; gap: 6px; }
+  .map-who img { width: 32px; height: 32px; }
+  .map-who strong { font-size: 12px; }
+  .map-who small { font-size: 10px; white-space: nowrap; }
+  .map-stat { font-size: 11px; padding: 3px 8px; white-space: nowrap; }
+  .map-close { width: 30px; height: 30px; font-size: 15px; flex-shrink: 0; }
+  .desk-props { margin-top: 2px; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .prop-compass, .prop-glass { display: none; }
+}
 
 /* Modals */
 #pop {
@@ -2300,6 +2514,215 @@ function startEnvFx(canvas, tint){
   envRAF=requestAnimationFrame(tick);
 }
 
+// === Accordion-Folded Paper Adventure Map Builders ===
+// 9 stations winding left-to-right across 6 accordion-folded panels (matching reference)
+const mapStops=[
+  [10,48],[20,30],[30,59],
+  [41,38],[51,63],[61,32],
+  [71,59],[81,35],[90,54]
+];
+const foldRoadPath="M 55 235 C 90 218, 128 115, 180 135 C 228 155, 224 278, 270 266 C 318 254, 326 148, 369 170 C 414 192, 412 292, 459 282 C 506 272, 502 126, 549 144 C 594 162, 590 278, 639 266 C 686 254, 684 140, 729 158 C 774 176, 766 266, 845 242";
+
+function pineTreeSVG(x,y,s){
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-4" y="22" width="8" height="14" rx="2" fill="#5e3616"/>
+    <polygon points="0,-24 -22,6 22,6" fill="#177832"/>
+    <polygon points="0,-24 0,6 22,6" fill="#0d5c24"/>
+    <polygon points="0,-10 -26,20 26,20" fill="#1f8c3c"/>
+    <polygon points="0,-10 0,20 26,20" fill="#116b2b"/>
+    <polygon points="0,4 -28,28 28,28" fill="#239943"/>
+    <polygon points="0,4 0,28 28,28" fill="#14732f"/>
+  </g>`;
+}
+function pushPinSVG(x,y){
+  return `<g transform="translate(${x} ${y})">
+    <ellipse cx="3" cy="24" rx="6" ry="3" fill="rgba(0,0,0,0.28)"/>
+    <line x1="0" y1="6" x2="2" y2="23" stroke="#cfd8dc" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="0" cy="4" rx="10" ry="7" fill="#d92b3a"/>
+    <circle cx="-1" cy="-2" r="8" fill="#ff4757"/>
+    <circle cx="-3.5" cy="-4.5" r="2.6" fill="#ffb8bf"/>
+  </g>`;
+}
+function foldMapBgSVG(step){
+  // 6 zig-zag accordion panels across 900x450
+  const panels=[
+    {pts:"18,48 162,18 162,402 18,432", fill:"#389e26"},
+    {pts:"162,18 306,48 306,432 162,402", fill:"#26801c"},
+    {pts:"306,48 450,18 450,402 306,432", fill:"#3b9f29"},
+    {pts:"450,18 594,48 594,432 450,402", fill:"#277d1d"},
+    {pts:"594,48 738,18 738,402 594,432", fill:"#399b27"},
+    {pts:"738,18 882,48 882,432 738,402", fill:"#24761a"}
+  ];
+  const outerBorder="8,40 162,8 306,38 450,8 594,38 738,8 892,40 892,412 738,442 594,412 450,442 306,412 162,442 8,412";
+  // Completed road progress ratio along 9 stops
+  const pct=Math.min(1,Math.max(0,step/8));
+  return `<svg class="fold-svg" viewBox="0 0 900 450" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <clipPath id="mapClip">
+        <polygon points="18,48 162,18 306,48 450,18 594,48 738,18 882,48 882,402 738,432 594,402 450,432 306,402 162,432 18,402"/>
+      </clipPath>
+    </defs>
+    <!-- Outer cream paper border -->
+    <polygon points="${outerBorder}" fill="#fff7da"/>
+    <!-- Folded terrain clipped neatly inside the accordion paper -->
+    <g clip-path="url(#mapClip)">
+      ${panels.map(p=>`<polygon points="${p.pts}" fill="${p.fill}"/>`).join("")}
+      <!-- Soft sunlit meadow patches -->
+      <ellipse cx="145" cy="140" rx="120" ry="60" fill="#63bd2b" opacity="0.55"/>
+      <ellipse cx="420" cy="240" rx="145" ry="70" fill="#65c22c" opacity="0.48"/>
+      <ellipse cx="720" cy="160" rx="140" ry="70" fill="#5eb829" opacity="0.48"/>
+      <ellipse cx="290" cy="360" rx="130" ry="48" fill="#54a823" opacity="0.5"/>
+      <!-- Sparkling blue river & small ponds -->
+      <path d="M210 385 Q265 340 315 362 T410 310 Q450 220 495 140 T565 40" fill="none" stroke="#2297e3" stroke-width="18" stroke-linecap="round" opacity="0.88"/>
+      <path d="M210 385 Q265 340 315 362 T410 310 Q450 220 495 140 T565 40" fill="none" stroke="#85e0ff" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+      <path d="M625 40 Q665 110 710 95 T810 120" fill="none" stroke="#2297e3" stroke-width="12" stroke-linecap="round" opacity="0.8"/>
+      <ellipse cx="78" cy="336" rx="34" ry="20" fill="#2297e3" opacity="0.88"/>
+      <ellipse cx="72" cy="332" rx="18" ry="8" fill="#85e0ff" opacity="0.65"/>
+      <!-- Winding cream road with white borders & dashes -->
+      <path d="${foldRoadPath}" fill="none" stroke="rgba(22,60,14,0.32)" stroke-width="46" stroke-linecap="round"/>
+      <path d="${foldRoadPath}" fill="none" stroke="#fff8e3" stroke-width="38" stroke-linecap="round"/>
+      <path d="${foldRoadPath}" fill="none" stroke="#e5c8b0" stroke-width="29" stroke-linecap="round"/>
+      <path d="${foldRoadPath}" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="11 11" stroke-linecap="round" opacity="0.92"/>
+      <!-- Glowing golden completed road overlay -->
+      ${pct>0?`<path d="${foldRoadPath}" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="${(pct*100).toFixed(1)} 100" opacity="0.92" style="filter:drop-shadow(0 0 6px #ffd43b)"/>`:""}
+      <!-- Fold crease highlights & shadows (on top of terrain for crisp 3D accordion look) -->
+      <polygon points="162,18 306,48 306,432 162,402" fill="#000" opacity="0.1"/>
+      <polygon points="450,18 594,48 594,432 450,402" fill="#000" opacity="0.1"/>
+      <polygon points="738,18 882,48 882,432 738,402" fill="#000" opacity="0.1"/>
+      <g stroke="rgba(255,255,255,0.28)" stroke-width="2">
+        <line x1="162" y1="18" x2="162" y2="402"/>
+        <line x1="450" y1="18" x2="450" y2="402"/>
+        <line x1="738" y1="18" x2="738" y2="402"/>
+      </g>
+      <!-- Pine trees -->
+      ${pineTreeSVG(62,118,0.92)}
+      ${pineTreeSVG(168,325,1.08)}
+      ${pineTreeSVG(126,356,0.72)}
+      ${pineTreeSVG(342,96,0.88)}
+      ${pineTreeSVG(518,358,0.8)}
+      ${pineTreeSVG(658,108,0.86)}
+      ${pineTreeSVG(792,350,1.05)}
+      ${pineTreeSVG(845,102,0.82)}
+    </g>
+    <!-- Red pushpins -->
+    ${pushPinSVG(166,44)}
+    ${pushPinSVG(736,42)}
+  </svg>`;
+}
+function stumpSVG(state){
+  if(state==="now"){
+    return `<svg class="stump-svg" viewBox="0 0 72 60" aria-hidden="true">
+      <ellipse cx="36" cy="52" rx="30" ry="7" fill="rgba(0,0,0,0.28)"/>
+      <path d="M10 18 V42 A26 11 0 0 0 62 42 V18 Z" fill="#e6a200"/>
+      <path d="M18 22 V48 M28 24 V51 M40 24 V51 M50 22 V48" stroke="#b37400" stroke-width="2" opacity="0.5"/>
+      <ellipse cx="36" cy="18" rx="26" ry="11" fill="#ffe66d" stroke="#fff9c4" stroke-width="2"/>
+      <ellipse cx="36" cy="18" rx="18" ry="7" fill="none" stroke="#d99200" stroke-width="1.5" opacity="0.7"/>
+    </svg>`;
+  }
+  if(state==="done"){
+    return `<svg class="stump-svg" viewBox="0 0 72 60" aria-hidden="true">
+      <ellipse cx="36" cy="52" rx="29" ry="7" fill="rgba(0,0,0,0.28)"/>
+      <path d="M11 18 V42 A25 10.5 0 0 0 61 42 V18 Z" fill="#9c6a3e"/>
+      <path d="M19 22 V47 M29 24 V50 M41 24 V50 M51 22 V47" stroke="#6b4320" stroke-width="2" opacity="0.65"/>
+      <ellipse cx="36" cy="18" rx="25" ry="10.5" fill="#d6aa77" stroke="#f2cfa0" stroke-width="1.5"/>
+      <ellipse cx="36" cy="18" rx="17" ry="6.5" fill="none" stroke="#9c6a3e" stroke-width="1.4" opacity="0.6"/>
+    </svg>`;
+  }
+  return `<svg class="stump-svg" viewBox="0 0 72 60" aria-hidden="true">
+    <ellipse cx="36" cy="52" rx="29" ry="7" fill="rgba(0,0,0,0.28)"/>
+    <path d="M11 18 V42 A25 10.5 0 0 0 61 42 V18 Z" fill="#6b4b32"/>
+    <path d="M19 22 V47 M29 24 V50 M41 24 V50 M51 22 V47" stroke="#472f1c" stroke-width="2" opacity="0.7"/>
+    <ellipse cx="36" cy="18" rx="25" ry="10.5" fill="#9e7a5e" stroke="#b89476" stroke-width="1.5"/>
+    <ellipse cx="36" cy="18" rx="17" ry="6.5" fill="none" stroke="#6b4b32" stroke-width="1.4" opacity="0.55"/>
+  </svg>`;
+}
+const compassPropSVG=`<svg class="prop-compass" viewBox="0 0 110 110" aria-hidden="true">
+  <circle cx="55" cy="55" r="49" fill="#6e4722" stroke="#f6c453" stroke-width="4"/>
+  <circle cx="55" cy="55" r="41" fill="#f5e6c4" stroke="#8f622c" stroke-width="2.5"/>
+  <g stroke="#5e3e1b" stroke-width="1.8">
+    <line x1="55" y1="16" x2="55" y2="26"/><line x1="55" y1="84" x2="55" y2="94"/>
+    <line x1="16" y1="55" x2="26" y2="55"/><line x1="84" y1="55" x2="94" y2="55"/>
+  </g>
+  <g font-family="Cairo,sans-serif" font-size="11" font-weight="900" fill="#4a2f12" text-anchor="middle">
+    <text x="55" y="36">N</text><text x="55" y="81">S</text><text x="77" y="59">E</text><text x="33" y="59">W</text>
+  </g>
+  <g transform="rotate(26 55 55)">
+    <polygon points="55,22 61,55 55,55" fill="#d63031"/>
+    <polygon points="55,22 49,55 55,55" fill="#ff7675"/>
+    <polygon points="55,88 61,55 55,55" fill="#2d3436"/>
+    <polygon points="55,88 49,55 55,55" fill="#636e72"/>
+  </g>
+  <circle cx="55" cy="55" r="6" fill="#f6c453" stroke="#5c3a0f" stroke-width="2"/>
+</svg>`;
+const glassPropSVG=`<svg class="prop-glass" viewBox="0 0 130 100" aria-hidden="true">
+  <g transform="rotate(-12 60 50)">
+    <rect x="76" y="60" width="46" height="14" rx="7" transform="rotate(34 76 60)" fill="#6e3a16" stroke="#3b1d08" stroke-width="2"/>
+    <circle cx="46" cy="44" r="34" fill="rgba(220,245,255,0.34)" stroke="#f37021" stroke-width="8"/>
+    <circle cx="46" cy="44" r="29" fill="none" stroke="#ffbe76" stroke-width="2" opacity="0.8"/>
+    <path d="M27 32 Q38 19 54 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+  </g>
+</svg>`;
+
+function closeMapModal(){document.getElementById("mapModal")?.remove()}
+function openMapModal(){
+  closeMapModal();
+  const t=teams[s.team], h=heroes[s.hero];
+  if(!t||!h)return;
+  const won=s.step>=t.path.length;
+  const stopsHTML=t.path.map((p,i)=>{
+    const [x,y]=mapStops[i];
+    const isGoal=i===t.path.length-1;
+    const state=i<s.step?"done":i===s.step?"now":"locked";
+    const num=String(i+1).padStart(2,"0");
+    let top=`<div class="stump-stars ${state==="done"?"gold":"silver"}"><span>★</span><span class="mid">★</span><span>★</span></div>`;
+    if(state==="now")top=`<div class="stump-hero"><img src="${h.img}" alt="${h.name}"></div>`;
+    else if(isGoal&&state==="locked")top=`<div class="stump-goal-ico">💰</div>`;
+    let pill=isGoal?"الكنز":"؟";
+    if(state==="done")pill=places[p];
+    else if(state==="now")pill="أنتم هنا";
+    return `<div class="stump-node ${state}" style="--x:${x}%;--y:${y}%">
+      ${top}
+      <div class="stump-wrap">${stumpSVG(state)}<span class="stump-num">${num}</span></div>
+      <span class="stump-pill">${pill}</span>
+    </div>`;
+  }).join("");
+
+  const m=document.createElement("div");
+  m.id="mapModal";
+  m.innerHTML=`<div class="map-desk" role="dialog" aria-modal="true" aria-label="خريطة الرحلة">
+    <div class="map-topbar">
+      <div class="map-who">
+        <img src="${h.img}" alt="${h.name}">
+        <div><strong>${h.name}</strong><small>${t.name}</small></div>
+      </div>
+      <span class="map-stat">🗺️ ${won?"تم الوصول للكنز!":"المحطة "+Math.min(s.step+1,t.path.length)+" من "+t.path.length}</span>
+      <button type="button" class="map-close" id="closeMapBtn" aria-label="إغلاق الخريطة">✕</button>
+    </div>
+    <div class="map-scroll" id="mapScroll">
+      <div class="fold-map">
+        ${foldMapBgSVG(s.step)}
+        ${stopsHTML}
+      </div>
+    </div>
+    <div class="desk-props">
+      ${compassPropSVG}
+      <div class="map-legend">
+        <span>⭐ مفتوحة</span>
+        <span>🟡 أنتم هنا</span>
+        <span>⚪ مقفولة</span>
+      </div>
+      ${glassPropSVG}
+    </div>
+  </div>`;
+  m.addEventListener("click",e=>{if(e.target===m)closeMapModal()});
+  document.body.append(m);
+  document.getElementById("closeMapBtn").onclick=closeMapModal;
+  // Auto-center current glowing stump inside scrollable mobile viewport
+  const cur=m.querySelector(".stump-node.now");
+  if(cur)setTimeout(()=>{try{cur.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},60);
+  sfx.hop();
+}
+
 // === Helpers & State ===
 const app=document.getElementById("app");
 const arDigits=["١","٢","٣","٤","٥","٦","٧","٨","٩"];
@@ -2319,7 +2742,7 @@ function pop(html){
   document.body.append(p);
   p.querySelector(".x").onclick=closePop;
 }
-addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closePop();closeMapModal()}});
 
 function door(title){
   document.getElementById("door")?.remove();
@@ -2611,23 +3034,11 @@ function render(){
       <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
     </div>
     <div class="hud-clock-wrap">
+      <button class="map-btn" id="openMapBtn" type="button" aria-label="خريطة الرحلة">🗺️ Map</button>
       <div id="time">⏳ --:--</div>
       <button class="sfx-btn" id="sfxBtn" type="button" aria-label="الصوت" title="تشغيل أو كتم الصوت">${sfxOn?"🔊":"🔇"}</button>
     </div>
   </header>`;
-
-  const map=t.path.map((p,i)=>{
-    const r=Math.floor(i/3),c=r%2?3-i%3:i%3+1;
-    let cls="cell",body=`<span class="num">${arDigits[i]}</span><span class="door-ico">${i===t.path.length-1?"💰":"🚪"}</span><span>${i===t.path.length-1?"الكنز":"؟"}</span>`;
-    if(i<s.step){
-      cls+=" done";
-      body=`<span class="num">${arDigits[i]}</span><span class="ck">✓</span><span class="door-ico">🔓</span><span>${places[p]}</span>`;
-    }else if(i===s.step){
-      cls+=" now";
-      body=`<span class="num">${arDigits[i]}</span><img class="cell-avatar" src="${h.img}" alt="${h.name}"><span>أنتم هنا</span>`;
-    }
-    return `<div class="${cls}" style="grid-area:${r+1}/${c}">${body}</div>`;
-  }).join("");
 
   if(won){
     const mins=Math.floor((s.end-s.start)/60000);
@@ -2642,15 +3053,14 @@ function render(){
         ${chestSVG}
         <p style="font-size:20px;font-weight:800;color:#fff6dc;margin:4px 0">الخزنة اتفتحت بمساعدة ${h.name}!</p>
         <div class="victory-time">وقتكم: ${mins} دقيقة و${secs} ثانية</div>
-        <p style="color:var(--ink-dim);font-weight:700;margin:4px 0 0">ورّوا الشاشة دي للمنظّم.</p>
-      </div>
-      <div class="maze-wrap">
-        <h2><span>🌀 رحلتكم في المتاهة</span><small>${t.path.length} / ${t.path.length}</small></h2>
-        <div class="maze">${map}</div>
+        <p style="color:var(--ink-dim);font-weight:700;margin:4px 0 14px">ورّوا الشاشة دي للمنظّم.</p>
+        <button type="button" class="btn btn-gold" id="winMapBtn" style="max-width:260px">🗺️ Map الرحلة</button>
       </div>
     </div>`;
     clock();
     document.getElementById("sfxBtn").onclick=toggleSfx;
+    document.getElementById("openMapBtn").onclick=openMapModal;
+    document.getElementById("winMapBtn").onclick=openMapModal;
     return;
   }
 
@@ -2706,14 +3116,11 @@ function render(){
       </div>
       <div class="walk-hint">✨ اضغط على الممر للمشي</div>
     </div>
-    <div class="maze-wrap">
-      <h2><span>🌀 المتاهة</span><small>${s.step} / ${t.path.length} مفتوحة</small></h2>
-      <div class="maze">${map}</div>
-    </div>
   </div>`;
 
   clock();
   document.getElementById("sfxBtn").onclick=toggleSfx;
+  document.getElementById("openMapBtn").onclick=openMapModal;
 
   const roomEl=document.getElementById("room3d");
   const envLayer=document.getElementById("envLayer");
@@ -2847,6 +3254,7 @@ function toggleSfx(){
 function route(){
   stopStory();
   stopEnvFx();
+  closeMapModal();
   if(location.hash==="#reset"){
     try{localStorage.removeItem("hunt")}catch(e){}
     s={team:null,step:0,start:0,end:0};
