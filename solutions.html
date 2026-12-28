@@ -270,6 +270,7 @@ h1, h2, h3 {
   font-size: 26px;
   color: #fff;
 }
+.team-code { direction: ltr; unicode-bidi: isolate; font-family: monospace; font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45); color: #fff; }
 .team-count {
   padding: 2px 10px;
   border-radius: 99px;
@@ -355,6 +356,31 @@ h1, h2, h3 {
   white-space: nowrap;
 }
 
+.step-details {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(138, 126, 224, 0.25);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sd-task { color: #e2e0f5; font-weight: 700; }
+.sd-clue {
+  color: #fff3cf;
+  background: rgba(246, 196, 83, 0.14);
+  border: 1px solid rgba(246, 196, 83, 0.4);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-weight: 700;
+}
+@media print {
+  .step-details { border-top-color: #bbb; font-size: 10.5px; }
+  .sd-task { color: #000 !important; }
+  .sd-clue { background: #fff9db !important; border: 1px solid #999 !important; color: #000 !important; }
+}
 .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -411,9 +437,9 @@ h1, h2, h3 {
 <script>
 // Encrypted solution blob (password and answers are NOT stored in plaintext)
 const ENC = {
-  salt: "Vg+9ogIvnmIjjSjpUQ5XDw==",
-  tag: "neXya5qccemqBDn9Tc0jvw==",
-  ct: "9t/15u+styPlkwtVQTKVHW3OHpnN4MeNFmdWr+bqXiJkIPi9aRa/B3e7wEzzKMjl/GaWgrrfT59qF0IKhf5UsQZwXi85jNrayXV/B8C7+THqWqVW9JRYyHgjc4nBPv/MBKQ98c2ZJMAqJQtuoE0NKSvEEMx1Df36ANx/9noUD+AyQY+0DYCCmfhbApM/RHRz+CQOAHQfX/Zqb6J8otv1iL1ewEZ+oJk6YY7c/C8xbm0EUJYhRwghYTKznKSVVLorsZTHVhjVTjR7+tSMUqsnhJ4vwbFLOCFkF9/4oqxR4CIULQW/1IwBUPweEdW/iCFzWWyZmMfhPKaKyGvwnYvI9Eb/zFMU4cJRFMvEEfR1tXcCERiPB8sunkWDp/oVZDLSNLyh2F/KE9OuFQdumRMEI78h94wZN7TlKvkIHaZqKDY8UkXj3AWtGP16XbuNiI0yh9V6Vae/5x4LQF5QjQsyp8fGTpHkbsN9XjTJ65ldS/Xo6jCjvncGL1tj9uRkoaMpGlciAb+jxznoLQ00cuQeYH6DTiDyvsU7CEE9eWcJkz0WiPJnxoawKiUBP9TReqIYN0mjkmQoxwhZAaMU9U8zJXCVnCllv0LjuljAplSqdek34PK++6qLzhH0dqkN62FFeO8Jg3JLaDWF/jOo+twkeif8QRxCGBAAJgttdTVrMz+rFgZIJw0QrUNHO418jv/vkOuexXdxRvkVxnceWFaPjMneq7vBTu3+YpPRqODuoO4z2iKnMdfBboGBjnR2EQ+TneahzT3NBTcKE/zQk6Vm+V+WxC0jOc4CKdxz9HWeABentJzZmiidA8n7MyFTa6PUiyTQjQprz0QTH226n0P5eKtA7oV4Ia7icg5lZIF8gKSvzn2NTsXgcEu1J/Q="
+  salt: "jzWz0aXCW2qst8ZIMgxm1Q==",
+  tag: "zuhWwV9oc9LR0lZ7/xCtow==",
+  ct: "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"
 };
 
 // Pure-JS SHA-256 (works offline on file://, http:// LAN, and https://)
@@ -571,15 +597,19 @@ function showSolutions(teams) {
         <section class="team-panel">
           <div class="team-head ${t.id}">
             <h2><span>${t.icon}</span><span>${t.name}</span></h2>
-            <span class="team-count">${t.steps.length} محطات</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${t.code?`<span class="team-code">🔐 ${t.code}</span>`:""}<span class="team-count">${t.steps.length} محطات</span></div>
           </div>
           <ol class="step-list">
-            ${t.steps.map(([place, word], i) => `
+            ${t.steps.map(([place, word, task, clue], i) => `
               <li class="step-item" role="checkbox" aria-checked="false" tabindex="0">
                 <span class="ck-box" aria-hidden="true"></span>
                 <span class="step-num">${arNum[i] || i + 1}</span>
                 <span class="place-name">${place}</span>
                 <span class="pw-badge">${word}</span>
+                ${task || clue ? `<div class="step-details">
+                  ${task ? `<div class="sd-task">🎯 <b>التحدي:</b> ${task}</div>` : ""}
+                  ${clue ? `<div class="sd-clue">🗣️ <b>تكملة الرسالة:</b> ${clue}</div>` : ""}
+                </div>` : ""}
               </li>`).join("")}
           </ol>
         </section>`).join("")}
