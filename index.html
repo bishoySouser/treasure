@@ -881,6 +881,7 @@ input.lock-input.shake {
   flex-shrink: 0;
 }
 .sfx-btn:hover { border-color: var(--cyan); }
+.photo-hud-btn { text-decoration: none; }
 @media (max-width: 560px) {
   .hud {
     grid-template-columns: 1fr auto;
@@ -3154,6 +3155,7 @@ function render(){
     <div class="hud-clock-wrap">
       <button class="map-btn" id="openMapBtn" type="button" aria-label="خريطة الرحلة">🗺️ Map</button>
       <div id="time">⏳ --:--</div>
+      <a class="sfx-btn photo-hud-btn" href="photo.html" aria-label="صورة جماعية" title="صورة جماعية مع البطل">📸</a>
       <button class="sfx-btn" id="sfxBtn" type="button" aria-label="الصوت" title="تشغيل أو كتم الصوت">${sfxOn?"🔊":"🔇"}</button>
     </div>
   </header>`;
@@ -3172,7 +3174,10 @@ function render(){
         <p style="font-size:20px;font-weight:800;color:#fff6dc;margin:4px 0">الخزنة اتفتحت بمساعدة ${h.name}!</p>
         <div class="victory-time">وقتكم: ${mins} دقيقة و${secs} ثانية</div>
         <p style="color:var(--ink-dim);font-weight:700;margin:4px 0 14px">ورّوا الشاشة دي للمنظّم.</p>
-        <button type="button" class="btn btn-gold" id="winMapBtn" style="max-width:260px">🗺️ Map الرحلة</button>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center">
+          <a class="btn btn-gold" href="photo.html" style="max-width:280px;text-decoration:none">📸 صورة جماعية مع ${h.name}</a>
+          <button type="button" class="btn btn-gold" id="winMapBtn" style="max-width:220px">🗺️ Map الرحلة</button>
+        </div>
       </div>
     </div>`;
     clock();
